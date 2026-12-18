@@ -13,14 +13,15 @@ $(TARGET): $(OBJS)
 	$(CC) $(OBJS) -o $(TARGET)
 
 build/%.o: src/%.c $(DEPS)
+	@mkdir -p build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f build/*.o
+	rm -rf build
 
 fclean: clean
 	rm -f $(TARGET)
 
 re: fclean all
 
-.PHONY: clean fclean re
+.PHONY: all clean fclean re
