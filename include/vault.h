@@ -6,6 +6,7 @@
 #define MAX_LEN 64
 
 typedef struct{
+    char* service;
     char id[MAX_LEN];
     char password[MAX_LEN];
 } Creditential;

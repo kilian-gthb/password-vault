@@ -17,7 +17,7 @@ void readLine(char* prompt, char* buffer, size_t size){
         }
 
         if(buffer[0] != '\0') invalid = 0;
-        else printf("Saisie vide invalide.\n");
+        else printf("Invalid input.\n");
         
     } while(invalid);
 }
