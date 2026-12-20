@@ -1,25 +1,120 @@
 #include <string.h>
+#include <stdlib.h>
+#include <stdio.h>
 
 #include "vault.h"
 
-Creditential addCreditential(){
-    Creditential newCred;
+Vault vault_init(){
+    Vault new;
+    new.entries = NULL;
+    new.capacity = 0;
+    new.count = 0;
+    return new;
+}
 
-    readLine("Service: ", newCred.service, sizeof(newCred.service));
-    readLine("Login: ", newCred.id, sizeof(newCred.id));
-    readLine("Password: ", newCred.password, sizeof(newCred.password));
+void vault_free(Vault* v){
+    if(v == NULL) return;
+    free(v->entries);
+    v->entries = NULL;
+    v->count = 0;
+    v->capacity = 0;
+}
+
+void vault_add(Vault* v, Creditential c){
+    if(v == NULL) return;
+    if(v->count == v->capacity){
+        size_t new_cap; 
+        if(v->capacity == 0) new_cap = 4;
+        else new_cap = v->capacity * 2;
+
+        Creditential* tmp = realloc(v->entries, new_cap * sizeof(Creditential));
+        if(tmp == NULL){
+            fprintf(stderr, "Memory allocation failed.\n");
+            return;
+        }
+        v->entries = tmp;
+        v->capacity = new_cap;
+    }
+
+    v->entries[v->count] = c;
+    v->count++;
+
+}
+
+void vault_list(Vault* v){
+    if (v == NULL || v->entries == NULL || v->count == 0) {
+        printf("\n[!] The vault is empty.\n");
+        return;
+    }
+
+    printf("\n--- Saved credentials (%zu) ---\n", v->count);
+    for(size_t i = 0; i < v->count ; i++){
+        printf("[%zu] %s\n", i + 1, v->entries[i].service);
+        printf("    Login    : %s\n", v->entries[i].id);
+        printf("    Password : %s\n", v->entries[i].password);
+        if (i < v->count - 1) {
+            printf("\n");
+        }
+    }
+    printf("-------------------------------\n");
+}
+
+int vault_find(Vault* v, char* service){
+    if (v == NULL || v->entries == NULL || v->count == 0 || service == NULL) {
+        return -1;
+    }
+
+    for(size_t i = 0; i < v->count; i++){
+        if(strcmp(v->entries[i].service, service) == 0){
+            return (int)i;
+        }
+    }
+
+    return -1;
+}
+
+void vault_delete(Vault* v, char* service){
+    if (v == NULL || service == NULL) {
+        return;
+    }
+    if (v->entries == NULL || v->count == 0) {
+        printf("\n[!] The vault is empty. Nothing to delete.\n");
+        return;
+    }
+
+    int idx = vault_find(v, service);
+    if(idx == -1){
+        printf("\n[!] No credential found for \"%s\".\n", service);
+        return;
+    }
+
+    for(size_t i = (size_t)idx; i < v->count - 1; i++){
+        v->entries[i] = v->entries[i + 1];
+    }
+
+    v->count--;
+    printf("\n[+] Entry \"%s\" deleted.\n", service);
+}
+
+Creditential add_creditential(){
+    Creditential newCred = {0};
+
+    read_line("Service: ", newCred.service, sizeof(newCred.service));
+    read_line("Login: ", newCred.id, sizeof(newCred.id));
+    read_line("Password: ", newCred.password, sizeof(newCred.password));
     
     return newCred;
 }
 
-void changePassword(Creditential* cred){
+void change_password(Creditential* cred){
+    if(cred == NULL) return;
     char newPassword[MAX_LEN];
     char confirmation[MAX_LEN];
-    readLine("New password: ", newPassword, sizeof(newPassword));
-    readLine("Confirm new password: ", confirmation, sizeof(confirmation));
+    read_line("New password: ", newPassword, sizeof(newPassword));
+    read_line("Confirm new password: ", confirmation, sizeof(confirmation));
     if(strcmp(newPassword, confirmation) == 0){
         strcpy(cred->password, newPassword);
-        printf("Password update successfully.\n");
+        printf("[+] Password update successfully.\n");
     }
-    else printf("Error: passwords do not match.\n");
+    else printf("[!] Error: passwords do not match.\n");
 }
