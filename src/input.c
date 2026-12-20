@@ -2,7 +2,7 @@
 #include <string.h>
 #include "vault.h"
 
-void readLine(char* prompt, char* buffer, size_t size){
+void read_line(char* prompt, char* buffer, size_t size){
     int invalid = 1;
 
     do{
@@ -20,4 +20,14 @@ void readLine(char* prompt, char* buffer, size_t size){
         else printf("Invalid input.\n");
         
     } while(invalid);
+}
+
+void clear_screen(){
+    printf("\033[2J\033[3J\033[H");
+}
+
+void wait_enter(){
+    printf("\nPress Enter to continue...");
+    int c;
+    while ((c = getchar()) != '\n' && c != EOF);
 }
