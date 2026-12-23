@@ -17,16 +17,19 @@ typedef struct{
     size_t capacity;
 } Vault;
 
-int read_line(char* prompt, char* buffer, size_t size);
-int add_credential(Credential* cred);
-int change_password(Credential* cred);
-void vault_list(Vault* v);
+typedef enum {
+    VAULT_OK = 0,
+    VAULT_ERR_NULL,
+    VAULT_ERR_ALLOC,
+    VAULT_ERR_EMPTY,
+    VAULT_ERR_NOT_FOUND,
+    VAULT_ERR_DUPLICATE
+} VaultStatus;
+
+VaultStatus vault_add(Vault* v, Credential c);
+VaultStatus vault_delete(Vault* v, char* service);
 Vault vault_init();
-int vault_add(Vault* v, Credential c);
-int vault_find(Vault* v, char* service);
-void vault_delete(Vault* v, char* service);
 void vault_free(Vault* v);
-void clear_screen();
-void wait_enter();
+int vault_find(Vault* v, char* service);
 
 #endif
