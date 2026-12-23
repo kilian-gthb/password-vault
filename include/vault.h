@@ -9,20 +9,20 @@ typedef struct{
     char service[MAX_LEN];
     char id[MAX_LEN];
     char password[MAX_LEN];
-} Creditential;
+} Credential;
 
 typedef struct{
-    Creditential* entries;
+    Credential* entries;
     size_t count;
     size_t capacity;
 } Vault;
 
-void read_line(char* prompt, char* buffer, size_t size);
-Creditential add_creditential();
-void change_password(Creditential* cred);
+int read_line(char* prompt, char* buffer, size_t size);
+int add_credential(Credential* cred);
+int change_password(Credential* cred);
 void vault_list(Vault* v);
 Vault vault_init();
-void vault_add(Vault* v, Creditential c);
+int vault_add(Vault* v, Credential c);
 int vault_find(Vault* v, char* service);
 void vault_delete(Vault* v, char* service);
 void vault_free(Vault* v);

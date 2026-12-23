@@ -12,22 +12,27 @@ int main(){
         clear_screen();
         printf("\n=== PASSWORD VAULT (%zu %s) ===\n", vault.count, vault.count <= 1 ? "entry" : "entries");
 
-        printf("  1. Add a creditential\n");
-        printf("  2. List creditentials\n");
+        printf("  1. Add a credential\n");
+        printf("  2. List credentials\n");
         printf("  3. Update a password\n");
-        printf("  4. Delete a creditential\n");
+        printf("  4. Delete a credential\n");
         printf("  5. Exit\n");
         printf("--------------------------------\n");
 
-        read_line("Choice: ", choice_buf, sizeof(choice_buf));
+        if(read_line("Choice: ", choice_buf, sizeof(choice_buf)) == 1) break;
         int choice = atoi(choice_buf);
 
         switch(choice){
             case 1: {
                 printf("\n--- Add a credential ---\n");
-                Creditential newCred = add_creditential();
-                vault_add(&vault, newCred);
-                printf("\n[+] Entry \"%s\" added.\n", newCred.service);
+                Credential newCred = {0};
+                if(add_credential(&newCred) == 1){
+                    isRunning = 0;
+                    break;
+                }
+                if(vault_add(&vault, newCred) == 0){
+                    printf("\n[+] Entry \"%s\" added.\n", newCred.service);
+                }
                 wait_enter();
                 break;
             }
@@ -44,10 +49,16 @@ int main(){
                 }
                 printf("\n--- Update a password ---\n");
                 char service_update[MAX_LEN];
-                read_line("Service: ", service_update, sizeof(service_update));
+                if(read_line("Service: ", service_update, sizeof(service_update)) == 1){
+                    isRunning = 0;
+                    break;
+                }
                 int idx = vault_find(&vault, service_update);
                 if (idx != -1){
-                    change_password(&(vault.entries[idx]));
+                    if(change_password(&(vault.entries[idx])) == 1){
+                        isRunning = 0;
+                        break;
+                    }
                 }
                 else {
                     printf("\n[!] No credential found for \"%s\".\n", service_update);
@@ -63,13 +74,15 @@ int main(){
                 }
                 printf("\n--- Delete a credential ---\n");
                 char service_delete[MAX_LEN];
-                read_line("Service: ", service_delete, sizeof(service_delete));
+                if(read_line("Service: ", service_delete, sizeof(service_delete)) == 1){
+                    isRunning = 0;
+                    break;
+                }
                 vault_delete(&vault, service_delete);
                 wait_enter();
                 break;
             }
             case 5: {
-                vault_free(&vault);
                 isRunning = 0;
                 printf("\nGoodbye!\n");
                 break;
@@ -80,6 +93,8 @@ int main(){
                 break;
         }
     }
+
+    vault_free(&vault);
 
     return 0;
 }

@@ -20,17 +20,17 @@ void vault_free(Vault* v){
     v->capacity = 0;
 }
 
-void vault_add(Vault* v, Creditential c){
-    if(v == NULL) return;
+int vault_add(Vault* v, Credential c){
+    if(v == NULL) return 1;
     if(v->count == v->capacity){
         size_t new_cap; 
         if(v->capacity == 0) new_cap = 4;
         else new_cap = v->capacity * 2;
 
-        Creditential* tmp = realloc(v->entries, new_cap * sizeof(Creditential));
+        Credential* tmp = realloc(v->entries, new_cap * sizeof(Credential));
         if(tmp == NULL){
             fprintf(stderr, "Memory allocation failed.\n");
-            return;
+            return 1;
         }
         v->entries = tmp;
         v->capacity = new_cap;
@@ -39,6 +39,7 @@ void vault_add(Vault* v, Creditential c){
     v->entries[v->count] = c;
     v->count++;
 
+    return 0;
 }
 
 void vault_list(Vault* v){
@@ -96,25 +97,27 @@ void vault_delete(Vault* v, char* service){
     printf("\n[+] Entry \"%s\" deleted.\n", service);
 }
 
-Creditential add_creditential(){
-    Creditential newCred = {0};
+int add_credential(Credential* cred){
+    if(cred == NULL) return 1;
 
-    read_line("Service: ", newCred.service, sizeof(newCred.service));
-    read_line("Login: ", newCred.id, sizeof(newCred.id));
-    read_line("Password: ", newCred.password, sizeof(newCred.password));
+    if(read_line("Service: ", cred->service, sizeof(cred->service)) == 1) return 1;
+    if(read_line("Login: ", cred->id, sizeof(cred->id)) == 1) return 1;
+    if(read_line("Password: ", cred->password, sizeof(cred->password)) == 1) return 1;
     
-    return newCred;
+    return 0;
 }
 
-void change_password(Creditential* cred){
-    if(cred == NULL) return;
+int change_password(Credential* cred){
+    if(cred == NULL) return 1;
     char newPassword[MAX_LEN];
     char confirmation[MAX_LEN];
-    read_line("New password: ", newPassword, sizeof(newPassword));
-    read_line("Confirm new password: ", confirmation, sizeof(confirmation));
+    if(read_line("New password: ", newPassword, sizeof(newPassword)) == 1) return 1;
+    if(read_line("Confirm new password: ", confirmation, sizeof(confirmation)) == 1) return 1;
     if(strcmp(newPassword, confirmation) == 0){
         strcpy(cred->password, newPassword);
-        printf("[+] Password update successfully.\n");
+        printf("[+] Password updated successfully.\n");
     }
     else printf("[!] Error: passwords do not match.\n");
+
+    return 0;
 }
