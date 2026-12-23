@@ -20,7 +20,7 @@ The goal of this personal project is to practice dynamic memory management, file
 ### Phase 1: Core & CLI Interface (In Progress)
 - [X] Project architecture setup (`src/`, `include/`, `Makefile`, etc.)
 - [X] In-memory credential management (Add, view, update, delete)
-- [ ] Random password generator integration
+- [X] Random password generator integration
 
 ### Phase 2: File Persistence
 - [ ] Reading and writing credentials to a local file
